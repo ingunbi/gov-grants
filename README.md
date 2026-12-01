@@ -77,13 +77,31 @@ claude -p "$(cat prompts/summarize.md)" --permission-mode acceptEdits --allowedT
 | `site_name`, `tagline` | 사이트 이름·설명 |
 | `base_url` | 정식 주소 (canonical, sitemap에 사용). Cloudflare 빌드도 이 값을 씀. 환경변수 `SITE_BASE_URL`이 우선 |
 | `adsense_client`, `adsense_slot` | 애드센스 승인 후 입력하면 광고 스크립트, 광고 자리, `ads.txt`가 자동으로 들어감 |
+| `review_contact` | `/review/`의 사이트 운영자 문의 경로. 기본값 `null`에서는 자가 점검을 이용할 수 있음 |
 | `closing_soon_days` | 며칠 남으면 '마감 임박'으로 볼지 (기본 7) |
 | `retain_closed_days` | 마감 후 며칠까지 페이지를 유지할지 (기본 180) |
 | `summary_limit` | `run.py queue`가 한 번에 요약 대기열에 넣는 건수 (기본 50, 환경변수 `SUMMARY_LIMIT`이 우선) |
 
+## 운영자 문의 활성화
+
+실제로 응답하는 운영자 문의 이메일 또는 접수 페이지를 준비하고, 그 경로를 안내하는 운영자 공개 페이지에서 확인하세요. 유료 적합성 검토를 운영한다면 검토 범위와 비용 안내 방식도 해당 페이지에 명시하세요. 확인한 다음 `review_contact`에 다음 값을 넣어 빌드합니다.
+
+- `kind`는 유료 적합성 검토 문의에 `paid_review`, 일반 운영자 문의에 `operator_contact`를 입력합니다.
+- `url`은 실제 HTTPS 접수 페이지 또는 `mailto:` 이메일 경로입니다.
+- `verification_url`은 같은 문의 경로를 안내하는 운영자 공개 HTTPS 페이지입니다.
+- `verified_on`에는 그 경로를 확인한 날짜를 `YYYY-MM-DD`로 적습니다.
+
+모든 값이 유효한 실제 데이터 빌드에서 `/review/`에 문의 버튼과 확인 출처가 표시됩니다. 문의 접수는 설정한 외부 경로에서 이루어집니다.
+
+## 검색 색인
+
+기술·창업·수출·금융 분야 탐색 페이지와 원문을 제공하는 공고 상세, 공개 해설은 검색 색인 대상으로 운영합니다. 지역·마감 임박·새 공고 등 보조 목록과 자가 점검에는 `noindex`를 설정하고 사이트맵에서 제외합니다.
+
+기업마당 원문에 조기 마감과 재공고가 확인되면 `content/superseded-notices.json`에 기존 공고 ID, 재공고 ID(`replacement_id`), 원문 확인일(`verified_on`)을 기록할 수 있습니다. 기존 공고 상세에 재공고를 안내하고 접수 목록과 사이트맵에서 제외합니다.
+
 ## 해설 글 쓰기
 
-`content/posts/YYYY-MM-DD-slug.md` 파일을 추가하면 `/posts/slug/`로 발행됩니다. 맨 위에 `title`, `description`, `date`를 적고, `draft: true`면 배포에서 빠집니다(샘플 모드나 `--drafts`에서만 보임). 검색 노출과 신뢰도는 자동 페이지보다 이런 사람이 쓴 해설 글에서 크게 차이가 납니다. 주 2~3편을 목표로 하세요.
+`content/posts/YYYY-MM-DD-slug.md` 파일을 추가하면 `/posts/slug/`로 발행됩니다. 맨 위에 `title`, `description`, `date`를 적고, `draft: true`면 배포에서 빠집니다(샘플 모드나 `--drafts`에서만 보임).
 
 ## 테스트
 

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -24,6 +25,45 @@ def now_kst() -> datetime:
     return datetime.now(KST).replace(microsecond=0)
 
 
+@dataclass(frozen=True)
+class ReviewContact:
+    kind: str
+    url: str
+    verification_url: str
+    verified_on: date
+
+
+def _https_url(value: str) -> bool:
+    if any(char.isspace() or char == "\\" or ord(char) < 32 or ord(char) == 127 for char in value):
+        return False
+    try:
+        parsed = urlparse(value)
+        return parsed.scheme == "https" and bool(parsed.hostname) and parsed.username is None
+    except ValueError:
+        return False
+
+
+def _load_review_contact(raw: object, sample: bool) -> ReviewContact | None:
+    if sample or not isinstance(raw, dict):
+        return None
+    kind, url, verification_url, verified_on = (
+        raw.get(key) for key in ("kind", "url", "verification_url", "verified_on")
+    )
+    if not all(isinstance(value, str) for value in (kind, url, verification_url, verified_on)):
+        return None
+    if kind not in ("paid_review", "operator_contact") or not _https_url(verification_url):
+        return None
+    if not _https_url(url) and not re.fullmatch(r"mailto:[\w.+-]+@[\w-]+(?:\.[\w-]+)+", url, re.ASCII):
+        return None
+    try:
+        confirmed = date.fromisoformat(verified_on)
+    except ValueError:
+        return None
+    if confirmed.isoformat() != verified_on or confirmed > today_kst():
+        return None
+    return ReviewContact(kind, url, verification_url, confirmed)
+
+
 @dataclass
 class Config:
     site_name: str
@@ -36,6 +76,7 @@ class Config:
     retain_closed_days: int
     summary_limit: int  # 한 번에 요약 대기열(queue)에 넣을 최대 건수
     sample: bool = False
+    review_contact: ReviewContact | None = None
 
     @property
     def base_path(self) -> str:
@@ -65,4 +106,5 @@ def load_config(sample: bool = False) -> Config:
         retain_closed_days=int(raw.get("retain_closed_days", 180)),
         summary_limit=int(os.environ.get("SUMMARY_LIMIT") or raw.get("summary_limit", 50)),
         sample=sample,
+        review_contact=_load_review_contact(raw.get("review_contact"), sample),
     )

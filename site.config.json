@@ -4,6 +4,7 @@
   "base_url": "https://gov-grants.pages.dev",
   "adsense_client": "",
   "adsense_slot": "",
+  "review_contact": null,
   "closing_soon_days": 7,
   "new_days": 7,
   "retain_closed_days": 180,

@@ -6,7 +6,7 @@
   <title>{% block title %}{{ site.site_name }}{% endblock %}</title>
   <meta name="description" content="{% block description %}{{ site.tagline }}. 기업마당 공고를 매일 아침 자동으로 모아 마감일 순으로 보여줍니다.{% endblock %}">
   <link rel="canonical" href="{{ canonical }}">
-  {% if sample %}<meta name="robots" content="noindex,nofollow">{% endif %}
+  {% if robots %}<meta name="robots" content="{{ robots }}">{% endif %}
   <meta property="og:type" content="{% block og_type %}website{% endblock %}">
   <meta property="og:site_name" content="{{ site.site_name }}">
   <meta property="og:title" content="{{ self.title() }}">
@@ -21,7 +21,7 @@
   {% endif %}
   {% block head %}{% endblock %}
 </head>
-<body>
+<body{% if page_path == '/' %} class="dashboard-home"{% endif %}>
   {% if sample %}
   <div class="sample-banner" role="note">샘플 데이터로 만든 미리보기입니다. 공고 내용은 실제가 아닙니다.</div>
   {% endif %}
@@ -39,7 +39,7 @@
     </div>
   </header>
 
-  <main class="wrap">
+  <main class="wrap{% if page_path == '/' %} dashboard-wrap{% endif %}">
     {% block content %}{% endblock %}
   </main>
 
@@ -59,7 +59,7 @@
         공고 출처: <a href="https://www.bizinfo.go.kr/" rel="noopener">기업마당</a>.
         정보는 매일 자동으로 갱신되며 오류가 있을 수 있으니 신청 전 반드시 원문 공고를 확인하세요.
         {% if updated_at %}마지막 갱신 {{ updated_at[:16].replace('T', ' ') }}.{% endif %}
-        · <a href="{{ base }}/about/">사이트 소개</a> · <a href="{{ base }}/feed.xml">RSS</a>
+        · <a href="{{ base }}/about/">사이트 소개</a> · <a href="{{ base }}/review/">신청 적합성 자가점검</a> · <a href="{{ base }}/feed.xml">RSS</a>
       </p>
       <p class="fine">© {{ year }} {{ site.site_name }}</p>
     </div>

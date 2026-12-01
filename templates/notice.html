@@ -31,17 +31,33 @@
     <h1>{{ n.title }}</h1>
   </header>
 
+  {% if n.superseded_on %}
+  <p class="lead">재공고가 게시되어 이 공고는 조기 마감되었습니다.
+    기업마당 원문 확인 <time datetime="{{ n.superseded_on }}">{{ n.superseded_on }}</time>.
+    {% if n.replacement_path %}<a href="{{ base }}{{ n.replacement_path }}">재공고 보기</a>{% endif %}
+  </p>
+  {% endif %}
+
   <dl class="facts">
     <div><dt>신청기간</dt><dd>{{ n.period_display }}</dd></div>
     {% if n.agency %}<div><dt>소관기관</dt><dd>{{ n.agency }}</dd></div>{% endif %}
     {% if n.executor %}<div><dt>수행기관</dt><dd>{{ n.executor }}</dd></div>{% endif %}
-    {% if n.target %}<div><dt>지원대상</dt><dd>{{ n.target }}</dd></div>{% endif %}
-    {% if n.contact %}<div><dt>문의</dt><dd>{{ n.contact }}</dd></div>{% endif %}
+    {% if n.official_target %}<div><dt>지원대상·자격</dt><dd>{{ n.official_target }}</dd></div>{% endif %}
+    <div><dt>지원 규모</dt><dd>{{ n.official_amount or '원문 공고에서 확인' }}</dd></div>
+    {% if n.checked_on %}<div><dt>기업마당 수집 확인</dt><dd><time datetime="{{ n.checked_on }}">{{ n.checked_on }}</time></dd></div>{% endif %}
+    {% if n.contact_segments and not n.superseded_on %}
+    <div id="notice-contact"><dt>공고 담당기관 문의</dt><dd>
+      {%- for text, href in n.contact_segments -%}
+        {% if href %}<a href="{{ href }}">{{ text }}</a>{% else %}{{ text }}{% endif %}
+      {%- endfor -%}
+    </dd></div>
+    {% endif %}
   </dl>
 
   <div class="actions">
-    {% if n.url %}<a class="btn btn-primary" href="{{ n.url }}" rel="noopener" target="_blank">원문 공고 보기 ({{ n.source_name }})</a>{% endif %}
-    {% if n.apply_url %}<a class="btn" href="{{ n.apply_url }}" rel="noopener nofollow" target="_blank">신청 페이지</a>{% endif %}
+    {% if n.official_url %}<a class="btn btn-primary" href="{{ n.official_url }}" rel="noopener" target="_blank">원문 공고 보기 ({{ n.source_name }})</a>{% endif %}
+    {% if n.official_url and n.status != 'closed' and n.apply_url and n.apply_url.startswith(('https://', 'http://')) %}<a class="btn" href="{{ n.apply_url }}" rel="noopener nofollow" target="_blank">신청 페이지</a>{% endif %}
+    {% if n.status != 'closed' %}<a class="btn" href="{{ base }}/review/">신청 적합성 자가점검</a>{% endif %}
   </div>
 
   {% if n.ai %}
@@ -89,7 +105,7 @@
   {% endif %}
 
   <p class="fine source-line">
-    출처: {% if n.url %}<a href="{{ n.url }}" rel="noopener">{{ n.source_name }}</a>{% else %}{{ n.source_name }}{% endif %}
+    출처 {% if n.official_url %}<a href="{{ n.official_url }}" rel="noopener">{{ n.source_name }}</a>{% else %}{{ n.source_name }}{% endif %}
     {% if n.registered_at %} · 등록일 {{ n.registered_at }}{% endif %}
     {% if n.views %} · 원문 조회수 {{ "{:,}".format(n.views) }}{% endif %}
   </p>

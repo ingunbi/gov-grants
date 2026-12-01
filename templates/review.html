@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}지원사업 신청 전 자가 점검 | {{ site.site_name }}{% endblock %}
+{% block description %}기업 지원사업의 신청 자격, 지원 한도와 자부담, 마감 시간, 제출 서류를 원문과 대조하세요.{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="현재 위치">
+  <a href="{{ base }}/">홈</a><span aria-hidden="true">›</span>
+  <span aria-current="page">신청 전 자가 점검</span>
+</nav>
+<article class="post">
+  <header class="page-head">
+    <h1>지원사업 신청 전 자가 점검</h1>
+    <p>검토할 공고의 원문과 첨부파일을 열고 확인한 항목에 표시하세요.</p>
+  </header>
+  <ul class="post-list">
+    <li><label><input type="checkbox"> <strong>신청 자격</strong> 기업 소재지, 업력, 업종, 매출·고용 기준에 해당하나요?</label></li>
+    <li><label><input type="checkbox"> <strong>제외 조건</strong> 중복 수혜, 세금 체납 등 신청 제한 조항에 해당하는지 확인했나요?</label></li>
+    <li><label><input type="checkbox"> <strong>지원 규모</strong> 기업당 한도, 자부담, 지원금으로 쓸 수 있는 비용을 확인했나요?</label></li>
+    <li><label><input type="checkbox"> <strong>접수 기한</strong> 마감 날짜와 시각, 접수처, 예산 소진 시 조기 마감 여부를 확인했나요?</label></li>
+    <li><label><input type="checkbox"> <strong>제출 서류</strong> 필수 증빙, 발급일 기준, 서명과 제출 형식을 확인했나요?</label></li>
+  </ul>
+  <div class="prose">
+    <p>해석이 필요한 조항은 공고명과 원문 링크를 적어 두고 공고 상세에 안내된 담당 기관에 확인하세요.</p>
+  </div>
+  {% if site.review_contact and not sample %}
+  {% set contact = site.review_contact %}
+  <section class="summary-box" aria-labelledby="review-contact-title">
+    {% if contact.kind == "paid_review" %}
+    <h2 id="review-contact-title">유료 사업 적합성 검토</h2>
+    <p>공고 원문 링크와 검토가 필요한 조건을 준비해 검토 범위와 비용을 문의하세요.</p>
+    <p><a class="btn btn-primary" href="{{ contact.url }}">유료 적합성 검토 문의</a></p>
+    {% else %}
+    <h2 id="review-contact-title">사이트 운영자 문의</h2>
+    <p>공고 정보 정정이나 사이트 이용에 관해 문의할 때 관련 페이지 링크를 함께 보내 주세요.</p>
+    <p><a class="btn btn-primary" href="{{ contact.url }}">사이트 운영자에게 문의</a></p>
+    {% endif %}
+    <p class="fine">문의 경로 확인일 <time datetime="{{ contact.verified_on.isoformat() }}">{{ contact.verified_on.isoformat() }}</time>
+      · <a href="{{ contact.verification_url }}">문의 경로 출처</a></p>
+  </section>
+  {% endif %}
+  <p class="actions"><a class="btn" href="{{ base }}/#results-heading">기업 지원사업 공고 찾기</a></p>
+</article>
+{% endblock %}
